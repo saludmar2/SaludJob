@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobSalud - Plataforma de Empleo Sanitario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Modal de Pago -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden modal-overlay items-center justify-center p-4">
+        <div id="payment-modal-content" class="bg-white rounded-xl shadow-2xl w-full max-w-lg modal-content">
+            <div class="p-6 md:p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">💵 Pago de Perfil Destacado</h3>
+                <p class="text-gray-600 mb-4">Para destacar tu perfil por 7 días (₲ 20.000), sigue estos pasos:</p>
+
+                <div class="space-y-4 mb-6">
+                    <h4 class="text-lg font-semibold text-blue-600">1. Medios de Pago Disponibles:</h4>
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                        <p class="font-bold">Transferencia Bancaria (Simulada)</p>
+                        <p class="text-sm">Banco: Ejemplo S.A. | Cuenta N°: 123-456789-0</p>
+                        <p class="text-sm font-bold text-red-500">Monto: ₲ 20.000</p>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-200">
+                        <p class="font-bold">Billetera Electrónica (Simulada)</p>
+                        <p class="text-sm">Número de Teléfono: +595981XXXXXX</p>
+                        <p class="text-sm font-bold text-red-500">Monto: ₲ 20.000</p>
+                    </div>
+                </div>
+
+                <form id="payment-proof-form">
+                    <h4 class="text-lg font-semibold text-blue-600 mb-2">2. Sube tu Comprobante:</h4>
+                    <label for="proofFile" class="block text-sm font-medium text-gray-700 mb-1">Comprobante de Pago (Imagen/Foto)</label>
+                    <input type="file" id="proofFile" accept="image/*" required class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none p-2.5">
+                    <small id="proof-status" class="text-gray-500 mt-1 block">La imagen se enviará al administrador para verificación.</small>
+
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" id="cancel-payment-button" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition duration-200">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="submit-proof-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 flex items-center disabled:opacity-50">
+                            <svg id="proof-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Enviar Comprobante
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <header class="header-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto p-4 flex justify-between items-center">
+            <h1 class="text-3xl font-bold">
+                JobSalud <span class="text-xl font-normal">| Perfiles Sanitarios</span>
+            </h1>
+            <div id="auth-status" class="flex items-center space-x-2 text-sm">
+                <!-- Status will be updated by JS -->
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 md:p-8">
+        <div class="mb-6 flex justify-end items-center space-x-3">
+            <input type="password" id="admin-password" placeholder="Contraseña Admin" class="p-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:ring-blue-500 focus:border-blue-500 transition duration-200 hidden">
+            <button id="admin-toggle" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition duration-200 hidden">
+                Ir a Panel de Administración
+            </button>
+        </div>
+
+        <div id="public-view">
+            <div class="mt-4 mb-8 bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <label for="role-filter" class="block text-2xl font-bold text-gray-800 mb-3">🔍 Encuentra tu Profesional Sanitario</label>
+                <select id="role-filter" class="w-full md:w-2/3 lg:w-1/2 p-4 border border-blue-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-lg transition duration-150 bg-white shadow-inner">
+                    <option value="">Mostrar Todos los Roles</option>
+                    <option value="Médico/a">Médico/a</option>
+                    <option value="Enfermero/a">Enfermero/a</option>
+                    <option value="Fisioterapeuta">Fisioterapeuta</option>
+                    <option value="Cuidador/a">Cuidador/a / Asistente Geriátrico</option>
+                    <option value="Chofer Sanitario">Chofer Sanitario / de Ambulancia</option>
+                    <option value="Otro">Otro Profesional de la Salud</option>
+                </select>
+            </div>
+
+            <div id="featured-section" class="featured-section-bg rounded-xl mb-8 shadow-inner">
+                <div class="max-w-7xl mx-auto p-4">
+                    <h2 class="text-xl font-bold text-blue-700 mb-4 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v2.102a1 1 0 01-.194.577L9.563 8.5H12a1 1 0 01.761 1.628l-5.289 7.933a1 1 0 01-1.62.24L4.78 14.898H2a1 1 0 01-.761-1.628l5.289-7.933A1 1 0 018.5 4.102V2a1 1 0 011.3-.954z" clip-rule="evenodd"/></svg>
+                        PROFESIONALES DESTACADOS DE LA SEMANA
+                    </h2>
+                    <div id="featured-profiles" class="flex overflow-x-auto space-x-4 pb-4">
+                        <p id="loading-featured" class="text-gray-500">Cargando profesionales destacados...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile-form-container" class="bg-white rounded-xl shadow-lg mb-8 border-l-4 border-blue-400">
+                <button id="toggle-form-button" class="w-full p-6 md:p-8 flex justify-between items-center text-left focus:outline-none">
+                    <h2 class="text-2xl font-semibold text-gray-800 flex items-center">
+                        <svg id="form-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-blue-600 transform transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13l-3 3m0 0l-3-3m3 3V8m0 0l-3 3m3-3l3 3"/>
+                        </svg>
+                        Publica tu Perfil Profesional
+                    </h2>
+                    <svg id="arrow-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500 transform transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div id="profile-form-content" class="collapse-transition">
+                    <div class="p-6 pt-0 md:p-8 md:pt-0">
+                        <p id="user-id-display" class="bg-blue-100 border border-blue-200 text-blue-700 px-4 py-3 rounded-md text-sm mb-6 hidden">
+                            Tu ID de Usuario para esta sesión es: <strong id="current-user-id"></strong>.
+                        </p>
+
+                        <form id="profile-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                                <input type="text" id="name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            </div>
+                            <div>
+                                <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Rol Profesional</label>
+                                <select id="role" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 bg-white">
+                                    <option value="" disabled selected>Selecciona tu especialidad</option>
+                                    <option value="Médico/a">Médico/a</option>
+                                    <option value="Enfermero/a">Enfermero/a</option>
+                                    <option value="Fisioterapeuta">Fisioterapeuta</option>
+                                    <option value="Cuidador/a">Cuidador/a / Asistente Geriátrico</option>
+                                    <option value="Chofer Sanitario">Chofer Sanitario / de Ambulancia</option>
+                                    <option value="Otro">Otro Profesional de la Salud</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="photoFile" class="block text-sm font-medium text-gray-700 mb-1">Subir Foto de Perfil (Opcional)</label>
+                                <input type="file" id="photoFile" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none p-2.5">
+                                <small id="photo-status" class="text-gray-500 mt-1 block">Tamaño máximo recomendado: 1MB.</small>
+                            </div>
+                            <div>
+                                <label for="experience" class="block text-sm font-medium text-gray-700 mb-1">Años de Experiencia</label>
+                                <input type="number" id="experience" required min="0" max="50" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            </div>
+                            <div>
+                                <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Ubicación (Ciudad, País)</label>
+                                <input type="text" id="location" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            </div>
+                            <div>
+                                <label for="contact" class="block text-sm font-medium text-gray-700 mb-1">Contacto (Teléfono para WhatsApp)</label>
+                                <input type="text" id="contact" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="ej: +525512345678 (INCLUIR CÓDIGO DE PAÍS)">
+                            </div>
+                            <div class="md:col-span-2 flex justify-end">
+                                <button type="submit" id="submit-button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50 flex items-center">
+                                    <svg id="spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Publicar Mi Perfil
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="message-box" class="mt-4 p-3 rounded-lg text-sm hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="upgrade-section" class="bg-yellow-50 p-6 md:p-8 rounded-xl shadow-lg mt-8 border-l-4 border-yellow-500">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2-3 .895-3 2 1.343 2 3 2m0-8V4m0 12v-2"/></svg>
+                    Destaca tu Perfil (7 Días de Visibilidad)
+                </h2>
+                <p class="text-gray-700 mb-4">¡Atrae la máxima atención! Sigue el proceso para pagar y aparecer **resaltado** en la lista durante 7 días.</p>
+                <button id="upgrade-button" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-yellow-500 focus:ring-opacity-50 flex items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="upgrade-button-text">Pagar ₲ 20.000 y Destacar 7 Días</span>
+                </button>
+                <p id="upgrade-status-text" class="mt-2 text-sm text-yellow-800 hidden"></p>
+            </div>
+
+            <h2 class="text-2xl font-semibold text-gray-800 mt-8 mb-6 border-b pb-2">Todos los Perfiles Profesionales</h2>
+            <div id="profiles-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <p id="loading-profiles" class="text-gray-500 md:col-span-3 text-center py-10">Cargando perfiles...</p>
+            </div>
+        </div>
+
+        <div id="admin-view" class="hidden">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-8 border-l-4 border-red-500">
+                <h2 class="text-3xl font-bold text-red-600 mb-2">Panel de Administración</h2>
+                <p class="text-gray-700 mb-4">Gestión de Perfiles y Control Premium. Usuario Actual: <strong id="admin-user-id-display"></strong></p>
+                <div id="admin-action-message" class="p-3 rounded-lg text-sm hidden bg-red-100 text-red-700 mb-4"></div>
+                <h3 class="text-xl font-semibold text-gray-800 mt-6 mb-4 border-b pb-2">Perfiles para Revisión y Gestión</h3>
+                <div id="admin-profiles-list" class="space-y-4">
+                    <p id="loading-admin-profiles" class="text-gray-500 text-center py-10">Cargando perfiles...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
